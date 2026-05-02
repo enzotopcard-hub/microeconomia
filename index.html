@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cashback Social — Centro de Comando</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap');
+:root{--verde:#1A7A3F;--verde2:#28A55A;--verde3:#0F4D27;--verdebg:#F0FAF4;--verdeclaro:#A8D5B5;--ouro:#F5A623;--ouroclaro:#FDE8B9;--branco:#FFFFFF;--cinza:#F4F7F6;--cinzatxt:#4A5E52;--dark:#1E3A28;--sombra:0 4px 24px rgba(26,122,63,.13);--sombra2:0 2px 10px rgba(0,0,0,.07);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#EDF7F1;color:#1E3A28;min-height:100vh;}
+header{background:var(--verde3);padding:0 24px;display:flex;align-items:stretch;position:sticky;top:0;z-index:200;box-shadow:0 3px 18px rgba(0,0,0,.3);}
+.logo-box{display:flex;align-items:center;gap:12px;padding:12px 20px 12px 0;border-right:1px solid rgba(255,255,255,.1);margin-right:20px;}
+.logo-badge{background:var(--ouro);color:var(--verde3);font-family:'Montserrat',sans-serif;font-weight:900;font-size:12px;padding:7px 11px;border-radius:7px;line-height:1.25;}
+.logo-text h1{font-family:'Montserrat',sans-serif;font-size:17px;font-weight:800;color:#fff;}
+.logo-text span{font-size:11px;color:var(--verdeclaro);font-style:italic;}
+.tabs{display:flex;align-items:center;gap:2px;flex:1;}
+.tab{padding:18px 20px;font-family:'Montserrat',sans-serif;font-size:12.5px;font-weight:700;color:var(--verdeclaro);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;letter-spacing:.3px;}
+.tab:hover{color:#fff;}
+.tab.active{color:var(--ouro);border-bottom-color:var(--ouro);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;}
+.present-btn{background:var(--ouro);color:var(--verde3);font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;padding:9px 18px;border-radius:8px;border:none;cursor:pointer;transition:transform .15s;white-space:nowrap;}
+.present-btn:hover{transform:scale(1.04);}
+.page{display:none;padding:24px 22px 60px;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+/* CONTROLS */
+.ctrl{background:var(--verde);border-radius:14px;padding:22px 26px;margin-bottom:20px;box-shadow:var(--sombra);display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px;align-items:end;}
+.cg label{display:block;font-size:11px;font-weight:700;color:var(--verdeclaro);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;}
+select{width:100%;background:var(--verde3);color:#fff;border:1px solid rgba(168,213,181,.3);border-radius:8px;padding:9px 34px 9px 13px;font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23F5A623' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:rgba(168,213,181,.3);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ouro);cursor:pointer;}
+.rv{color:var(--ouro);font-weight:800;font-size:20px;font-family:'Montserrat',sans-serif;margin-top:5px;display:block;}
+/* KPIs */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px;}
+.kpi{background:#fff;border-radius:12px;padding:18px;box-shadow:var(--sombra2);border-left:5px solid var(--verde);transition:transform .2s;}
+.kpi:hover{transform:translateY(-3px);}
+.kpi.o{border-left-color:var(--ouro);}
+.kpi.v2{border-left-color:var(--verde2);}
+.kpi.dk{border-left-color:var(--verde3);}
+.klbl{font-size:11px;font-weight:700;color:var(--cinzatxt);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+.kval{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:900;color:var(--verde);line-height:1;}
+.kpi.o .kval{color:var(--ouro);}
+.kpi.v2 .kval{color:var(--verde2);}
+.kpi.dk .kval{color:var(--verde3);}
+.ksub{font-size:11px;color:var(--cinzatxt);margin-top:3px;}
+/* PANELS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.panel{background:#fff;border-radius:13px;padding:20px;box-shadow:var(--sombra2);}
+.pt{font-family:'Montserrat',sans-serif;font-size:13.5px;font-weight:800;color:var(--verde3);margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.badge{background:var(--verdebg);color:var(--verde);font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;margin-left:auto;}
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--cinzatxt);text-align:left;padding:7px 9px;background:var(--cinza);}
+td{padding:8px 9px;font-size:12.5px;border-bottom:1px solid #E8F2EC;vertical-align:middle;}
+tr:hover td{background:var(--verdebg);}
+td.vv{font-family:'Montserrat',sans-serif;font-weight:800;color:var(--verde);font-size:13px;}
+td.oo{color:var(--ouro);font-weight:700;}
+.bw{height:5px;background:var(--verdebg);border-radius:3px;overflow:hidden;margin-top:3px;}
+.bf{height:100%;background:linear-gradient(90deg,var(--verde),var(--verde2));border-radius:3px;transition:width .5s;}
+/* TOGGLES */
+.segt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.sb{background:var(--verdebg);border:2px solid var(--verde2);color:var(--verde3);padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;}
+.sb.active{background:var(--verde);color:#fff;border-color:var(--verde);}
+.sb:hover{transform:scale(1.04);}
+/* INST */
+.ic{background:linear-gradient(135deg,var(--verde3),var(--verde));border-radius:13px;padding:20px 24px;color:#fff;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.in{font-family:'Montserrat',sans-serif;font-size:18px;font-weight:900;color:var(--ouro);}
+.it{font-size:12px;color:var(--verdeclaro);margin-top:2px;}
+.inums{display:flex;gap:16px;}
+.inum{background:rgba(255,255,255,.1);border-radius:9px;padding:12px 16px;text-align:center;}
+.inum .n{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:900;color:var(--ouro);}
+.inum .d{font-size:11px;color:var(--verdeclaro);margin-top:2px;}
+/* LEI */
+.lc{background:var(--verde3);border-radius:13px;padding:20px;color:#fff;}
+.lc h3{font-family:'Montserrat',sans-serif;color:var(--ouro);font-size:14px;margin-bottom:9px;}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px;}
+.li{background:rgba(255,255,255,.08);border-radius:7px;padding:10px;}
+.li .ll{font-size:11px;color:var(--verdeclaro);margin-bottom:3px;}
+.li .lv{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;color:var(--ouro);}
+/* IMPACT */
+.impr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.impb{text-align:center;padding:16px;border-radius:11px;}
+.impb .big{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:900;}
+.impb .sm{font-size:12px;color:var(--cinzatxt);margin-top:3px;}
+/* REPORT */
+.rhero{background:linear-gradient(135deg,var(--verde3),var(--verde));border-radius:14px;padding:32px 36px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;}
+.rhero::after{content:"CBS";font-family:'Montserrat',sans-serif;font-size:140px;font-weight:900;color:rgba(255,255,255,.04);position:absolute;right:-8px;bottom:-28px;line-height:1;}
+.rhero h2{font-family:'Montserrat',sans-serif;font-size:25px;font-weight:900;color:var(--ouro);margin-bottom:7px;}
+.rhero p{font-size:14px;color:var(--verdeclaro);max-width:660px;line-height:1.65;}
+.rmeta{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;}
+.rmeta span{background:rgba(255,255,255,.1);padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;color:#fff;}
+.stitle{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:var(--verde3);padding:0 0 7px;border-bottom:2px solid var(--verdebg);margin-bottom:14px;}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.sbox{background:#fff;border-radius:11px;padding:16px;box-shadow:var(--sombra2);text-align:center;}
+.sbox .sv{font-family:'Montserrat',sans-serif;font-size:26px;font-weight:900;color:var(--verde);}
+.sbox.o .sv{color:var(--ouro);}
+.sbox .sl{font-size:11.5px;color:var(--cinzatxt);margin-top:3px;}
+/* COMP TABLE */
+.ctbl th{background:var(--verde3);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;text-align:left;}
+.ctbl td{padding:9px 12px;border-bottom:1px solid #E8F2EC;font-size:12.5px;}
+.ctbl tr:nth-child(odd) td{background:#FAFCFA;}
+.ctbl tr.hl td{background:var(--verdebg);font-weight:700;color:var(--verde3);}
+.chk{color:var(--verde2);font-weight:900;font-size:15px;}
+.xmk{color:#ccc;font-size:14px;}
+.ptl{color:var(--ouro);font-weight:700;}
+/* CUSTO */
+.ctb td{padding:8px 11px;font-size:12.5px;border-bottom:1px solid #E8F2EC;}
+.ctb td:last-child{text-align:right;font-weight:700;color:var(--verde);font-family:'Montserrat',sans-serif;}
+.ctb tr.tot td{background:var(--verde);color:#fff;font-weight:900;}
+.ctb tr.tot td:last-child{color:var(--ouro);}
+/* PROJ */
+.ptbl th{background:var(--verde);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:8px 11px;text-align:left;}
+.ptbl td{padding:8px 11px;font-size:12.5px;border-bottom:1px solid #E8F2EC;}
+.ptbl tr:last-child td{background:var(--verdebg);font-weight:700;}
+/* APRESENTAÇÃO */
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:1000;flex-direction:column;align-items:center;justify-content:center;}
+#ov.open{display:flex;}
+.phdr{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;}
+.ptit{font-family:'Montserrat',sans-serif;font-weight:800;color:var(--ouro);font-size:15px;}
+.pctrl{display:flex;align-items:center;gap:8px;}
+.pb{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:7px 15px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:background .15s;}
+.pb:hover{background:rgba(255,255,255,.22);}
+.pb.cls{background:rgba(210,50,50,.8);border-color:transparent;}
+.pb.cls:hover{background:rgba(210,50,50,1);}
+#pframe{width:100%;max-width:1200px;height:calc(100vh - 110px);border-radius:9px;border:none;background:#111;}
+.upzone{border:2px dashed var(--verde2);border-radius:13px;padding:38px;text-align:center;background:var(--verdebg);cursor:pointer;transition:all .2s;}
+.upzone:hover,.upzone.drag{border-color:var(--verde);background:#E2F4E9;}
+.upzone .ico{font-size:40px;margin-bottom:9px;}
+.upzone p{font-size:13.5px;color:var(--cinzatxt);margin-bottom:5px;}
+#pdfin{display:none;}
+@media(max-width:900px){.ctrl{grid-template-columns:1fr;}.krow{grid-template-columns:1fr 1fr;}.g2,.g3{grid-template-columns:1fr;}.sgrid{grid-template-columns:1fr 1fr;}.ic{flex-direction:column;}.impr{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo-box">
+ <div class="logo-badge">CASHBACK<br>SOCIAL</div>
+ <div class="logo-text">
+ <h1>Centro de Comando</h1>
+ <span>Comprar faz BEM • Espírito Santo</span>
+ </div>
+ </div>
+ <div class="tabs">
+ <div class="tab active" onclick="goPage('proj',this)">Projeção ES</div>
+ <div class="tab" onclick="goPage('rel',this)">Análise de Negócio</div>
+ <div class="tab" onclick="goPage('apres',this)">Apresentação</div>
+ </div>
+ <div class="hdr-right">
+ <button class="present-btn" onclick="goPage('apres',null)">Apresentar</button>
+ </div>
+</header>
+
+<!-- ======================== ABA 1 — PROJEÇÃO ======================== -->
+<div id="page-proj" class="page active">
+ <div class="ctrl">
+ <div class="cg"><label>Cidade do Espírito Santo</label><select id="selC" onchange="upd()"></select></div>
+ <div class="cg"><label>Taxa de Adesão Comercial</label><input type="range" id="slA" min="1" max="30" value="10" oninput="upd()"><span class="rv" id="lblA">10%</span></div>
+ <div class="cg"><label>Ticket Médio / Cliente / Mês (R$)</label><input type="range" id="slT" min="100" max="800" step="50" value="300" oninput="upd()"><span class="rv" id="lblT">R$ 300</span></div>
+ </div>
+ <div class="ic">
+ <div><div class="in" id="iNome">—</div><div class="it" id="iTipo">—</div></div>
+ <div class="inums">
+ <div class="inum"><div class="n" id="iMes">—</div><div class="d">Receita mensal</div></div>
+ <div class="inum"><div class="n" id="iAno">—</div><div class="d">Projeção anual</div></div>
+ </div>
+ </div>
+ <div class="krow">
+ <div class="kpi"><div class="klbl">Estab. na cidade</div><div class="kval" id="kE">—</div><div class="ksub">todos os segmentos</div></div>
+ <div class="kpi o"><div class="klbl">Aderentes</div><div class="kval" id="kA">—</div><div class="ksub">Selo Solidário</div></div>
+ <div class="kpi v2"><div class="klbl">Volume/mês</div><div class="kval" id="kV">—</div><div class="ksub">transações registradas</div></div>
+ <div class="kpi dk"><div class="klbl">Receita CBS/mês</div><div class="kval" id="kR">—</div><div class="ksub">20% do 1% destinado</div></div>
+ </div>
+ <div class="g2">
+ <div class="panel">
+ <div class="pt">Segmentos <span class="badge" id="tSeg">6 ativos</span></div>
+ <div class="segt" id="segT"></div>
+ <table><thead><tr><th>Segmento</th><th>Total</th><th>Aderentes</th><th>Para instituição/mês (50%)</th></tr></thead><tbody id="segB"></tbody></table>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:14px;">
+ <div class="panel"><div class="pt">Distribuição do 1%</div><canvas id="cPie" height="185"></canvas></div>
+ <div class="panel"><div class="pt">Projeção 12 meses — Instituição</div><canvas id="cLinha" height="190"></canvas></div>
+ </div>
+ </div>
+ <div class="g2">
+ <div>
+ <div class="lc">
+ <h3>Incentivo Fiscal para o Comércio</h3>
+ <p style="font-size:12.5px;color:#94C9A9;line-height:1.65;"><strong style="color:var(--ouro)">Lei nº 9.249/1995 (Art. 13, §2º)</strong> — Empresas do Lucro Real podem deduzir do IRPJ doações a entidades civis sem fins lucrativos de até <strong style="color:var(--ouro)">2% do lucro operacional</strong>. O custo líquido real da loja fica abaixo de 0,75% das vendas.</p>
+ <div class="lg">
+ <div class="li"><div class="ll">1% destinado (ex: R$45k/mês em vendas)</div><div class="lv" id="lC">—</div></div>
+ <div class="li"><div class="ll">Dedução IR possível (~25%)</div><div class="lv" id="lD">—</div></div>
+ <div class="li"><div class="ll">Custo líquido estimado</div><div class="lv" id="lL">—</div></div>
+ <div class="li"><div class="ll">Ganho: Selo + campanhas da ONG</div><div class="lv" style="color:#94C9A9;font-size:13px;">Incalculável</div></div>
+ </div>
+ </div>
+ </div>
+ <div class="panel"><div class="pt">Top 12 cidades — Receita CBS/mês</div><canvas id="cCid" height="285"></canvas></div>
+ </div>
+ <div class="panel">
+ <div class="pt">Impacto acumulado — 12 meses</div>
+ <div class="impr">
+  <div class="impb" style="background:var(--verdebg);"><div class="big" style="color:var(--verde);" id="iI">—</div><div class="sm">Para a instituição social (50%)</div></div>
+  <div class="impb" style="background:var(--ouroclaro);"><div class="big" style="color:var(--ouro);" id="iU">—</div><div class="sm">Cashback aos usuários (30%)</div></div>
+  <div class="impb" style="background:#E8F2EC;"><div class="big" style="color:var(--verde3);" id="iCBS">—</div><div class="sm">Receita operacional CBS (20%)</div></div>
+ </div>
+ </div>
+</div>
+
+<!-- ======================== ABA 2 — RELATÓRIO ======================== -->
+<div id="page-rel" class="page">
+ <div class="rhero">
+ <h2>Análise de Negócio — Cashback Social</h2>
+ <p>Modelo de negócio com impacto social para cidades brasileiras. Conectamos consumidores, comércio local e instituições num ecossistema sustentável, escalável e de custo operacional mínimo.</p>
+ <div class="rmeta">
+ <span>Startup de impacto social</span><span>App-first</span><span>Break-even mês 1</span><span>Desenvolvido com IA</span>
+ </div>
+ </div>
+
+ <div class="panel" style="margin-bottom:16px;">
+ <div class="stitle">01. O Problema</div>
+ <div class="g3" style="margin-bottom:0;">
+ <div style="padding:15px;background:var(--verdebg);border-radius:9px;"><div style="font-size:26px;margin-bottom:7px;"></div><div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--verde3);margin-bottom:5px;">Pessoas querem ajudar, mas não conseguem</div><div style="font-size:12px;color:var(--cinzatxt);line-height:1.6;">O processo de doação tem atrito alto: pesquisar, transferir, acompanhar. Pequenas doações recorrentes são inibidas por esses custos de transação.</div></div>
+ <div style="padding:15px;background:var(--verdebg);border-radius:9px;"><div style="font-size:26px;margin-bottom:7px;"></div><div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--verde3);margin-bottom:5px;">Comércio local sem diferencial social</div><div style="font-size:12px;color:var(--cinzatxt);line-height:1.6;">66% dos consumidores preferem marcas com responsabilidade social (Nielsen, 2023), mas o comércio local não tem estrutura para criar programas de RSE próprios.</div></div>
+ <div style="padding:15px;background:var(--verdebg);border-radius:9px;"><div style="font-size:26px;margin-bottom:7px;"></div><div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--verde3);margin-bottom:5px;">Instituições sem previsibilidade</div><div style="font-size:12px;color:var(--cinzatxt);line-height:1.6;">ONGs dependem de campanhas sazonais. Sem receita recorrente é impossível planejar, contratar ou expandir os serviços prestados.</div></div>
+ </div>
+ </div>
+
+ <div class="panel" style="margin-bottom:16px;">
+ <div class="stitle">02. Tamanho de Mercado — Espírito Santo</div>
+ <div class="sgrid" style="margin-bottom:14px;">
+ <div class="sbox"><div class="sv">180k</div><div class="sl">Estab. no ES (IBGE/RAIS)</div></div>
+ <div class="sbox"><div class="sv">85k</div><div class="sl">Nos segmentos-alvo CBS</div></div>
+ <div class="sbox o"><div class="sv">8.500</div><div class="sl">Capturáveis em 3 anos (10%)</div></div>
+ <div class="sbox o"><div class="sv">R$1,27M</div><div class="sl">Receita CBS/mês no SOM</div></div>
+ </div>
+ <canvas id="cMerc" height="200"></canvas>
+ </div>
+
+ <div class="g2" style="margin-bottom:16px;">
+ <div class="panel">
+ <div class="stitle">03. Análise Competitiva</div>
+ <table class="ctbl"><thead><tr><th>Solução</th><th>Cashback</th><th>Impacto Local</th><th>Foco Local</th><th>Parceria Inst.</th><th>Receita Recorrente ONG</th></tr></thead>
+ <tbody>
+ <tr class="hl"><td><strong>Cashback Social</strong></td><td><span class="chk">&#10003;</span></td><td><span class="chk">&#10003;</span></td><td><span class="chk">&#10003;</span></td><td><span class="chk">&#10003;</span></td><td><span class="chk">&#10003;</span></td></tr>
+ <tr style="background:#FFFBF0;"><td><strong>Nota Premiada Capixaba</strong> <span style="font-size:10px;color:var(--cinzatxt);font-weight:400;">(Gov. ES)</span></td><td><span class="xmk">&#10007;</span></td><td><span class="chk">&#10003;</span></td><td><span class="chk">&#10003;</span></td><td><span class="xmk">&#10007;</span></td><td><span class="ptl">~</span></td></tr>
+ <tr><td>Meliuz / Ame Digital</td><td><span class="chk">&#10003;</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td></tr>
+ <tr><td>PicPay</td><td><span class="chk">&#10003;</span></td><td><span class="ptl">~</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td></tr>
+ <tr><td>Cartão Fidelidade Local</td><td><span class="ptl">~</span></td><td><span class="xmk">&#10007;</span></td><td><span class="chk">&#10003;</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td></tr>
+ <tr><td>Crowdfunding Social</td><td><span class="xmk">&#10007;</span></td><td><span class="chk">&#10003;</span></td><td><span class="ptl">~</span></td><td><span class="xmk">&#10007;</span></td><td><span class="xmk">&#10007;</span></td></tr>
+ </tbody></table>
+ <p style="font-size:11.5px;color:var(--cinzatxt);margin-top:10px;line-height:1.6;">~ = parcial &nbsp;|&nbsp; O Nota Premiada Capixaba opera no mesmo contexto geográfico e tem impacto social, mas não gera receita recorrente previsível para as ONGs — apenas repassa percentual de prêmios sorteados.</p>
+ </div>
+ <div class="panel">
+ <div class="stitle">04. Radar Competitivo</div>
+ <canvas id="cRadar" height="255"></canvas>
+ </div>
+ </div>
+
+ <!-- NOTA PREMIADA CAPIXABA — ANÁLISE DEDICADA -->
+ <div class="panel" style="margin-bottom:16px;border-left:4px solid var(--ouro);">
+ <div class="stitle">03b. Nota Premiada Capixaba — Análise Detalhada</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;">
+   <div style="padding:14px;background:var(--verdebg);border-radius:9px;">
+     <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:12.5px;color:var(--verde3);margin-bottom:6px;">O que é</div>
+     <div style="font-size:12px;color:var(--cinzatxt);line-height:1.65;">Programa do Governo do ES coordenado pela Secretaria da Fazenda (Sefaz). Lançado em 2021, sorteia prêmios em dinheiro para consumidores que informam o CPF na nota fiscal. A instituição social indicada recebe 50% do valor do prêmio do sorteado que a indicou.</div>
+   </div>
+   <div style="padding:14px;background:var(--verdebg);border-radius:9px;">
+     <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:12.5px;color:var(--verde3);margin-bottom:6px;">Números atuais</div>
+     <div style="font-size:12px;color:var(--cinzatxt);line-height:1.65;">Mais de 135 mil cidadãos cadastrados e 168 instituições participantes (dados 2024). Sorteios mensais de R$ 2.500 a R$ 20 mil, sorteio especial anual de R$ 100 mil e sorteios regionais extras de R$ 50 mil em datas comemorativas a partir de 2025.</div>
+   </div>
+   <div style="padding:14px;background:var(--verdebg);border-radius:9px;">
+     <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:12.5px;color:var(--verde3);margin-bottom:6px;">Objetivo principal</div>
+     <div style="font-size:12px;color:var(--cinzatxt);line-height:1.65;">Educação fiscal — estimular o cidadão a solicitar a nota fiscal com CPF, combatendo a sonegação. O benefício às instituições sociais é um mecanismo de engajamento, não o foco central do programa.</div>
+   </div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+   <div>
+     <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;color:var(--verde3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px;">Pontos fortes do Nota Premiada</div>
+     <div style="display:flex;flex-direction:column;gap:6px;">
+       <div style="padding:8px 12px;background:#F0FAF4;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--verde2);">Base instalada grande: +135 mil usuários cadastrados no ES</div>
+       <div style="padding:8px 12px;background:#F0FAF4;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--verde2);">Respaldo institucional do Governo Estadual — alta confiança do consumidor</div>
+       <div style="padding:8px 12px;background:#F0FAF4;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--verde2);">Sem custo para o estabelecimento — apenas estimula emissão de nota fiscal</div>
+       <div style="padding:8px 12px;background:#F0FAF4;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--verde2);">168 instituições sociais já credenciadas — ecossistema existente</div>
+     </div>
+   </div>
+   <div>
+     <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;color:var(--verde3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px;">Lacunas que o CBS preenche</div>
+     <div style="display:flex;flex-direction:column;gap:6px;">
+       <div style="padding:8px 12px;background:#FFFBF0;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--ouro);">Receita imprevisível para ONGs: depende de sorteio, não de fluxo contínuo</div>
+       <div style="padding:8px 12px;background:#FFFBF0;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--ouro);">Sem cashback ao consumidor — nenhum retorno financeiro direto por participar</div>
+       <div style="padding:8px 12px;background:#FFFBF0;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--ouro);">Comércio não ganha visibilidade — nenhum diferencial de imagem para a loja</div>
+       <div style="padding:8px 12px;background:#FFFBF0;border-radius:7px;font-size:12px;color:var(--cinzatxt);border-left:3px solid var(--ouro);">Foco fiscal, não social — a causa beneficente é secundária no modelo</div>
+     </div>
+   </div>
+ </div>
+ <div style="margin-top:14px;padding:14px;background:var(--verde3);border-radius:9px;color:#fff;">
+   <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:12.5px;color:var(--ouro);margin-bottom:5px;">Posicionamento estratégico: concorrência ou complementaridade?</div>
+   <div style="font-size:12.5px;color:var(--verdeclaro);line-height:1.7;">O Nota Premiada Capixaba e o Cashback Social <strong style="color:#fff;">não são concorrentes diretos</strong> — seus objetivos centrais são distintos. O Nota Premiada serve ao Estado como instrumento de combate à sonegação; o CBS serve às instituições e ao comércio local como plataforma de impacto social. Uma instituição pode estar cadastrada nos dois programas simultaneamente. A base de 135 mil usuários e 168 ONGs já engajadas pelo Nota Premiada representa, na verdade, um <strong style="color:var(--ouro);">mercado educado e receptivo</strong> para uma solução como o Cashback Social.</div>
+ </div>
+ </div>
+
+ <div class="g2" style="margin-bottom:16px;">
+ <div class="panel">
+ <div class="stitle">05. Estrutura de Custos</div>
+ <p style="font-size:12.5px;color:var(--cinzatxt);margin-bottom:12px;line-height:1.6;">Plataforma desenvolvida com IA generativa — sem custo de MVP. Apenas custos essenciais de operação:</p>
+ <table class="ctb">
+ <tr><td>Hospedagem servidor cloud</td><td>R$ 1.200/mês</td></tr>
+ <tr><td>Legalização (contabilidade, alvará, CNPJ)</td><td>R$ 800/mês</td></tr>
+ <tr class="tot"><td><strong>Total fixo mensal</strong></td><td>R$ 2.000</td></tr>
+ </table>
+ <div style="margin-top:12px;padding:12px;background:var(--verdebg);border-radius:9px;">
+ <div style="font-family:'Montserrat',sans-serif;font-size:12.5px;font-weight:800;color:var(--verde3);margin-bottom:4px;">Break-even: Mês 1</div>
+ <div style="font-size:12px;color:var(--cinzatxt);">Receita mínima ~R$3.600 supera o custo fixo de R$2.000 desde o início.</div>
+ </div>
+ </div>
+ <div class="panel">
+ <div class="stitle">06. Projeção de Receita — 12 Meses</div>
+ <table class="ptbl" style="margin-bottom:12px;">
+ <thead><tr><th>Mês</th><th>Estab.</th><th>Volume (R$)</th><th>CBS</th><th>Instituição</th></tr></thead>
+ <tbody>
+ <tr><td>1</td><td>80</td><td>360.000</td><td>3.600</td><td>32.400</td></tr>
+ <tr><td>3</td><td>95</td><td>427.500</td><td>4.275</td><td>38.475</td></tr>
+ <tr><td>6</td><td>115</td><td>517.500</td><td>5.175</td><td>46.575</td></tr>
+ <tr><td>9</td><td>138</td><td>621.000</td><td>6.210</td><td>55.890</td></tr>
+ <tr><td>12</td><td>165</td><td>742.500</td><td>7.425</td><td>66.825</td></tr>
+ </tbody>
+ </table>
+ <canvas id="cProj" height="155"></canvas>
+ </div>
+ </div>
+
+ <div class="panel" style="margin-bottom:16px;">
+ <div class="stitle">07. Estratégia de Go-to-Market</div>
+ <div class="g3" style="margin-bottom:0;">
+ <div style="padding:15px;background:linear-gradient(135deg,var(--verde3),var(--verde));border-radius:9px;color:#fff;">
+ <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:12.5px;color:var(--ouro);margin-bottom:6px;">FASE 1 — Piloto (meses 1–3)</div>
+ <div style="font-size:12px;color:var(--verdeclaro);line-height:1.65;">• 1 instituição parceira de alta credibilidade<br>• 50–80 estabelecimentos com apoio da ONG<br>• Lançar app + campanha nas redes da inst.<br>• Coletar métricas e ajustar</div>
+ </div>
+ <div style="padding:15px;background:var(--verde);border-radius:9px;color:#fff;">
+ <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:12.5px;color:var(--ouro);margin-bottom:6px;">FASE 2 — Consolidação (meses 4–9)</div>
+ <div style="font-size:12px;color:var(--verdeclaro);line-height:1.65;">• Escalar para 100–150 estabelecimentos<br>• Relatório mensal de impacto público<br>• Ranking de lojas mais engajadas<br>• Iniciar 2ª cidade do ES</div>
+ </div>
+ <div style="padding:15px;background:var(--verdebg);border-radius:9px;">
+ <div style="font-family:'Montserrat',sans-serif;font-weight:900;font-size:12.5px;color:var(--verde3);margin-bottom:6px;">FASE 3 — Expansão (meses 10–24)</div>
+ <div style="font-size:12px;color:var(--cinzatxt);line-height:1.65;">• 5–10 cidades no ES<br>• Cada cidade: nova ONG + rede de comércios<br>• Mesma plataforma, custo marginal ~zero<br>• Avaliar expansão nacional</div>
+ </div>
+ </div>
+ </div>
+
+ <div class="panel">
+ <div class="stitle">08. Incentivo Fiscal — Lei nº 9.249/1995</div>
+ <div class="g2" style="margin-bottom:0;">
+ <div>
+ <p style="font-size:13px;color:var(--cinzatxt);line-height:1.7;margin-bottom:11px;">O Art. 13, §2º permite que empresas do <strong style="color:var(--verde3)">Lucro Real</strong> deduzam do IRPJ doações a entidades civis sem fins lucrativos de até <strong style="color:var(--verde3)">2% do lucro operacional</strong>.</p>
+ <div style="padding:14px;background:var(--verdebg);border-radius:9px;margin-bottom:9px;">
+ <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--verde3);margin-bottom:6px;">Exemplo real para uma loja</div>
+ <table style="width:100%;font-size:12.5px;">
+ <tr><td style="padding:4px 0;color:var(--cinzatxt);">Vendas registradas/mês</td><td style="text-align:right;font-weight:700;">R$ 45.000</td></tr>
+ <tr><td style="padding:4px 0;color:var(--cinzatxt);">1% destinado ao CBS</td><td style="text-align:right;font-weight:700;">R$ 450</td></tr>
+ <tr><td style="padding:4px 0;color:var(--cinzatxt);">Dedução IRPJ (~25%)</td><td style="text-align:right;font-weight:700;color:var(--verde2);">- R$ 112</td></tr>
+ <tr style="border-top:2px solid var(--verde);"><td style="padding:7px 0;font-weight:800;color:var(--verde3);">Custo líquido real</td><td style="text-align:right;font-weight:900;color:var(--verde);font-size:15px;">R$ 338/mês</td></tr>
+ </table>
+ </div>
+ <p style="font-size:11.5px;color:var(--cinzatxt);font-style:italic;">Menos de 0,75% das vendas — compensado pelo Selo + campanhas da instituição.</p>
+ </div>
+ <div><canvas id="cFisc" height="240"></canvas></div>
+ </div>
+ </div>
+</div>
+
+<!-- ======================== ABA 3 — APRESENTAÇÃO ======================== -->
+<div id="page-apres" class="page">
+ <div style="max-width:740px;margin:0 auto;">
+ <div style="text-align:center;padding:36px 0 24px;">
+ <div style="font-size:46px;margin-bottom:10px;"></div>
+ <h2 style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:900;color:var(--verde3);margin-bottom:7px;">Apresentação Cashback Social</h2>
+ <p style="font-size:13.5px;color:var(--cinzatxt);">Faça upload da sua apresentação em PDF e apresente em tela cheia direto aqui.</p>
+ </div>
+ <div class="upzone" id="upZ" onclick="document.getElementById('pdfin').click()" ondragover="dg(event,true)" ondragleave="dg(event,false)" ondrop="dp(event)">
+ <div class="ico"></div>
+ <p><strong>Arraste o PDF aqui</strong> ou clique para selecionar</p>
+ <p style="font-size:12px;color:#aaa;">Arquivo .pdf exportado do Canva</p>
+ </div>
+ <input type="file" id="pdfin" accept=".pdf" onchange="loadPDF(this)">
+ <div id="pinfo" style="display:none;margin-top:18px;padding:18px;background:var(--verdebg);border-radius:11px;align-items:center;gap:12px;">
+ <div style="font-size:32px;"></div>
+ <div style="flex:1;"><div id="pname" style="font-family:'Montserrat',sans-serif;font-weight:800;color:var(--verde3);font-size:14px;"></div><div style="font-size:12px;color:var(--cinzatxt);margin-top:2px;">Pronto para apresentar</div></div>
+ <button class="present-btn" onclick="openPres()">Apresentar agora</button>
+ </div>
+ <div style="margin-top:26px;padding:20px;background:#fff;border-radius:12px;box-shadow:var(--sombra2);">
+ <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--verde3);margin-bottom:10px;">Como usar</div>
+ <ul style="font-size:13px;color:var(--cinzatxt);line-height:2.1;padding-left:16px;">
+ <li>Exporte a apresentação do Canva como <strong>PDF</strong></li>
+ <li>Faça o upload aqui e clique em <strong>Apresentar agora</strong></li>
+ <li>Navegue com as setas do teclado <strong>← →</strong></li>
+ <li>Pressione <strong>ESC</strong> para sair da apresentação</li>
+ </ul>
+ </div>
+ </div>
+</div>
+
+<!-- OVERLAY -->
+<div id="ov">
+ <div class="phdr">
+ <div class="ptit">Cashback Social</div>
+ <div class="pctrl">
+ <button class="pb" onclick="prv()">← Anterior</button>
+ <button class="pb" onclick="nxt()">Próximo →</button>
+ <button class="pb cls" onclick="closePres()">Fechar</button>
+ </div>
+ </div>
+ <iframe id="pframe" src="about:blank"></iframe>
+</div>
+
+<script>
+// ============================================================
+// DADOS — CIDADES DO ES
+// ============================================================
+const C={
+ vitoria: {n:"Vitória", p:365855, inst:"Lar Betesda", t:"Assistência a idosos e vulneráveis", s:{su:180,va:620,ro:310,fa:145,me:280,di:90}},
+ villavelha: {n:"Vila Velha", p:519291, inst:"APAE Vila Velha", t:"Assistência a pessoas com deficiência", s:{su:255,va:880,ro:440,fa:206,me:397,di:128}},
+ serra: {n:"Serra", p:551256, inst:"Pestalozzi de Serra", t:"Def. intelectual", s:{su:271,va:935,ro:467,fa:219,me:421,di:136}},
+ cariacica: {n:"Cariacica", p:428671, inst:"Casa da Criança de Cariacica", t:"Proteção à criança e adolescente", s:{su:211,va:727,ro:363,fa:170,me:328,di:106}},
+ cachoeiro: {n:"Cachoeiro de Itapemirim",p:234640, inst:"Lar São Vicente de Paulo", t:"Assistência a idosos e vulneráveis", s:{su:115,va:397,ro:199,fa:93, me:179,di:58}},
+ linhares: {n:"Linhares", p:179842, inst:"APAE Linhares", t:"Assistência a pessoas com deficiência", s:{su:88, va:304,ro:152,fa:71, me:137,di:44}},
+ colatina: {n:"Colatina", p:123919, inst:"Lar São Francisco de Assis", t:"Acolhimento de crianças e adolescentes", s:{su:61, va:210,ro:105,fa:49, me:95, di:31}},
+ guarapari: {n:"Guarapari", p:134659, inst:"Centro Social Nossa Senhora", t:"Assistência social comunitária", s:{su:66, va:228,ro:114,fa:53, me:103,di:33}},
+ aracruz: {n:"Aracruz", p:108271, inst:"APAE Aracruz", t:"Assistência a pessoas com deficiência", s:{su:53, va:183,ro:92, fa:43, me:83, di:27}},
+ saomateus: {n:"São Mateus", p:131305, inst:"APAE São Mateus", t:"Assistência a pessoas com deficiência", s:{su:64, va:222,ro:111,fa:52, me:100,di:32}},
+ viana: {n:"Viana", p:76543, inst:"Lar Esperança de Viana", t:"Acolhimento familiar e social", s:{su:38, va:130,ro:65, fa:30, me:58, di:19}},
+ fundao: {n:"Fundão", p:22027, inst:"Projeto Cidadania Fundão", t:"Assistência social comunitária", s:{su:11, va:37, ro:19, fa:9, me:17, di:6}},
+ domingosMt: {n:"Domingos Martins", p:35972, inst:"APAE Domingos Martins", t:"Assistência a pessoas com deficiência", s:{su:18, va:61, ro:30, fa:14, me:27, di:9}},
+ ibatiba: {n:"Ibatiba", p:24985, inst:"Centro Social Ibatiba", t:"Assistência social comunitária", s:{su:12, va:42, ro:21, fa:10, me:19, di:6}},
+ itapemirim: {n:"Itapemirim", p:33091, inst:"Lar dos Idosos Itapemirim", t:"Acolhimento de idosos", s:{su:16, va:56, ro:28, fa:13, me:25, di:8}},
+ piuma: {n:"Piúma", p:25145, inst:"APAE Piúma", t:"Assistência a pessoas com deficiência", s:{su:12, va:43, ro:21, fa:10, me:19, di:6}},
+ anchieta: {n:"Anchieta", p:26578, inst:"APAE Anchieta", t:"Assistência a pessoas com deficiência", s:{su:13, va:45, ro:23, fa:10, me:20, di:7}},
+ marataizes: {n:"Marataízes", p:41460, inst:"Centro Social Marataízes", t:"Assistência social comunitária", s:{su:20, va:70, ro:35, fa:16, me:32, di:10}},
+ castelo: {n:"Castelo", p:37440, inst:"Lar de Idosos de Castelo", t:"Acolhimento de idosos", s:{su:18, va:63, ro:32, fa:15, me:29, di:9}},
+ alegre: {n:"Alegre", p:33020, inst:"APAE Alegre", t:"Assistência a pessoas com deficiência", s:{su:16, va:56, ro:28, fa:13, me:25, di:8}},
+ barra_sf: {n:"Barra de São Francisco",p:43320,inst:"APAE Barra de S. Francisco", t:"Assistência a pessoas com deficiência", s:{su:21, va:73, ro:37, fa:17, me:33, di:11}},
+ nova_venecia: {n:"Nova Venécia", p:50420, inst:"APAE Nova Venécia", t:"Assistência a pessoas com deficiência", s:{su:25, va:85, ro:43, fa:20, me:39, di:12}},
+ santa_teresa: {n:"Santa Teresa", p:24130, inst:"APAE Santa Teresa", t:"Assistência a pessoas com deficiência", s:{su:12, va:41, ro:20, fa:9, me:18, di:6}},
+ santa_maria: {n:"Santa Maria de Jetibá",p:37780, inst:"APAE Sta. Maria de Jetibá", t:"Assistência a pessoas com deficiência", s:{su:19, va:64, ro:32, fa:15, me:29, di:9}},
+ afonsoClaudio:{n:"Afonso Cláudio", p:33660, inst:"APAE Afonso Cláudio", t:"Assistência a pessoas com deficiência", s:{su:17, va:57, ro:29, fa:13, me:26, di:8}},
+ baixo_guandu: {n:"Baixo Guandu", p:31520, inst:"APAE Baixo Guandu", t:"Assistência a pessoas com deficiência", s:{su:15, va:53, ro:27, fa:12, me:24, di:8}},
+ colatina2: {n:"Ecoporanga", p:25050, inst:"Centro Social Ecoporanga", t:"Assistência social comunitária", s:{su:12, va:42, ro:21, fa:10, me:19, di:6}},
+ pancas: {n:"Pancas", p:21320, inst:"APAE Pancas", t:"Assistência a pessoas com deficiência", s:{su:10, va:36, ro:18, fa:8, me:16, di:5}},
+ pinheiros: {n:"Pinheiros", p:22990, inst:"APAE Pinheiros", t:"Assistência a pessoas com deficiência", s:{su:11, va:39, ro:20, fa:9, me:18, di:6}},
+ pedro_can: {n:"Pedro Canário", p:25650, inst:"Centro Social Pedro Canário", t:"Assistência social comunitária", s:{su:13, va:43, ro:22, fa:10, me:20, di:6}},
+ boa_esp: {n:"Boa Esperança", p:25980, inst:"APAE Boa Esperança", t:"Assistência a pessoas com deficiência", s:{su:13, va:44, ro:22, fa:10, me:20, di:6}},
+ venda_nova: {n:"Venda Nova do Imigrante",p:23710,inst:"Lar dos Idosos Venda Nova", t:"Acolhimento de idosos", s:{su:12, va:40, ro:20, fa:9, me:18, di:6}},
+ conceicao: {n:"Conceição do Castelo", p:16480, inst:"APAE Conceição do Castelo", t:"Assistência a pessoas com deficiência", s:{su:8, va:28, ro:14, fa:6, me:13, di:4}},
+ montanha: {n:"Montanha", p:18540, inst:"APAE Montanha", t:"Assistência a pessoas com deficiência", s:{su:9, va:31, ro:16, fa:7, me:14, di:5}},
+ ibiracu: {n:"Ibiraçu", p:13640, inst:"APAE Ibiraçu", t:"Assistência a pessoas com deficiência", s:{su:7, va:23, ro:12, fa:5, me:10, di:3}},
+ joao_neiva: {n:"João Neiva", p:21560, inst:"Centro Social João Neiva", t:"Assistência social comunitária", s:{su:11, va:36, ro:18, fa:8, me:16, di:5}},
+ muniz_fr: {n:"Muniz Freire", p:21145, inst:"APAE Muniz Freire", t:"Assistência a pessoas com deficiência", s:{su:10, va:36, ro:18, fa:8, me:16, di:5}},
+ iuna: {n:"Iúna", p:28630, inst:"APAE Iúna", t:"Assistência a pessoas com deficiência", s:{su:14, va:48, ro:24, fa:11, me:22, di:7}},
+ mimoso: {n:"Mimoso do Sul", p:27290, inst:"Centro Social Mimoso", t:"Assistência social comunitária", s:{su:13, va:46, ro:23, fa:11, me:21, di:7}},
+};
+
+const SEG={su:"Supermercados",va:"Varejo Geral",ro:"Lojas de Roupa",fa:"Farmácias",me:"Mercearias",di:"Distribuidoras"};
+let ativos=new Set(Object.keys(SEG));
+let cPie=null,cLinha=null,cCid=null,cMerc=null,cRadar=null,cProj=null,cFisc=null;
+let pdfURL=null;
+
+function initSel(){
+ const s=document.getElementById("selC");
+ Object.entries(C).sort((a,b)=>b[1].p-a[1].p).forEach(([k,v])=>{
+ const o=document.createElement("option");
+ o.value=k;o.textContent=`${v.n} (${v.p.toLocaleString('pt-BR')} hab.)`;
+ s.appendChild(o);
+ });
+ s.value="serra";
+}
+function initTogg(){
+ const c=document.getElementById("segT");c.innerHTML="";
+ Object.entries(SEG).forEach(([k,v])=>{
+ const b=document.createElement("button");
+ b.className="sb active";b.dataset.k=k;b.textContent=v;
+ b.onclick=()=>{
+ if(ativos.has(k)&&ativos.size>1){ativos.delete(k);b.classList.remove("active");}
+ else if(!ativos.has(k)){ativos.add(k);b.classList.add("active");}
+ upd();
+ };
+ c.appendChild(b);
+ });
+}
+function fmt(n){
+ if(n>=1e6)return"R$ "+(n/1e6).toFixed(1)+"M";
+ if(n>=1e3)return"R$ "+(n/1e3).toFixed(1).replace(".",",")+"k";
+ return"R$ "+Math.round(n).toLocaleString("pt-BR");
+}
+function calc(){
+ const ck=document.getElementById("selC").value;
+ const ad=+document.getElementById("slA").value/100;
+ const tk=+document.getElementById("slT").value;
+ const cd=C[ck];
+ let tE=0,sD=[];
+ Object.entries(SEG).forEach(([k,v])=>{
+ if(!ativos.has(k))return;
+ const e=cd.s[k];const ader=Math.round(e*ad);
+ const cp=Math.max(50,Math.round(cd.p/(e*8)));
+ const vol=ader*cp*tk;const dest=vol*0.01;
+ tE+=e;sD.push({k,l:v,e,ader,vol,dest});
+ });
+ const tA=sD.reduce((s,x)=>s+x.ader,0);
+ const tV=sD.reduce((s,x)=>s+x.vol,0);
+ const tD=tV*0.01;
+ const tI=tD*0.50;const tU=tD*0.30;const tR=tD*0.20;
+ const cL=tk*200*0.01;const ded=cL*0.25;
+ return{cd,ad,tk,sD,tE,tA,tV,tD,tI,tU,tR,cL,ded,lq:cL-ded};
+}
+function upd(){
+ const v=calc();
+ document.getElementById("lblA").textContent=Math.round(v.ad*100)+"%";
+ document.getElementById("lblT").textContent="R$ "+v.tk;
+ document.getElementById("tSeg").textContent=ativos.size+" ativo"+(ativos.size>1?"s":"");
+ document.getElementById("iNome").textContent=v.cd.inst;
+ document.getElementById("iTipo").textContent=v.cd.t;
+ document.getElementById("iMes").textContent=fmt(v.tI);
+ document.getElementById("iAno").textContent=fmt(v.tI*12);
+ document.getElementById("kE").textContent=v.tE.toLocaleString("pt-BR");
+ document.getElementById("kA").textContent=v.tA.toLocaleString("pt-BR");
+ document.getElementById("kV").textContent=fmt(v.tV);
+ document.getElementById("kR").textContent=fmt(v.tR);
+ const tb=document.getElementById("segB");tb.innerHTML="";
+ const mx=Math.max(...v.sD.map(x=>x.dest));
+ v.sD.forEach(s=>{
+ const p=mx>0?(s.dest/mx*100).toFixed(0):0;
+ tb.innerHTML+=`<tr><td>${s.l}</td><td class="vv">${s.e.toLocaleString("pt-BR")}</td><td class="oo">${s.ader.toLocaleString("pt-BR")}</td><td><span class="vv">${fmt(s.dest*0.5)}</span><div class="bw"><div class="bf" style="width:${p}%"></div></div></td></tr>`;
+ });
+ document.getElementById("iI").textContent=fmt(v.tI*12);document.getElementById("iU").textContent=fmt(v.tU*12);
+ 
+ document.getElementById("iCBS").textContent=fmt(v.tR*12);
+ document.getElementById("lC").textContent="R$ "+Math.round(v.cL).toLocaleString("pt-BR");
+ document.getElementById("lD").textContent="R$ "+Math.round(v.ded).toLocaleString("pt-BR");
+ document.getElementById("lL").textContent="R$ "+Math.round(v.lq).toLocaleString("pt-BR");
+ updCharts(v);
+}
+function updCharts(v){
+ const pc=document.getElementById("cPie").getContext("2d");
+ if(cPie)cPie.destroy();
+ cPie=new Chart(pc,{type:"doughnut",data:{labels:["Instituição Social (50%)","Cashback Usuário (30%)","Sistema CBS (20%)"],datasets:[{data:[50,30,20],backgroundColor:["#1A7A3F","#F5A623","#94C9A9"],borderWidth:0,hoverOffset:8}]},options:{plugins:{legend:{position:"bottom",labels:{font:{family:"Inter",size:12},color:"#4A5E52",padding:12}}},cutout:"65%"}});
+
+ const ms=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+ const gr=ms.map((_,i)=>v.tI*(1+i*0.06));
+ const lc=document.getElementById("cLinha").getContext("2d");
+ if(cLinha)cLinha.destroy();
+ cLinha=new Chart(lc,{type:"line",data:{labels:ms,datasets:[{label:"Receita Instituição",data:gr,borderColor:"#1A7A3F",backgroundColor:"rgba(26,122,63,.08)",pointBackgroundColor:"#F5A623",pointRadius:4,fill:true,tension:.4,borderWidth:2.5}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#4A5E52",font:{size:10}},grid:{color:"#E8F2EC"}},y:{ticks:{color:"#4A5E52",font:{size:10},callback:vl=>"R$"+(vl/1000).toFixed(1)+"k"},grid:{color:"#E8F2EC"}}}}});
+
+ const top=Object.entries(C).sort((a,b)=>b[1].p-a[1].p).slice(0,12);
+ const bv=top.map(([k,c])=>{
+ let vol=0;
+ Object.entries(SEG).forEach(([sk])=>{
+ if(!ativos.has(sk))return;
+ const e=c.s[sk];const a=e*v.ad;const cp=Math.max(50,Math.round(c.p/(e*8)));
+ vol+=a*cp*v.tk;
+ });
+ return Math.round(vol*0.001);
+ });
+ const sk=document.getElementById("selC").value;
+ const cc=document.getElementById("cCid").getContext("2d");
+ if(cCid)cCid.destroy();
+ cCid=new Chart(cc,{type:"bar",data:{labels:top.map(([k,c])=>c.n.replace(" de Itapemirim","").replace("de São Francisco","S.F.")),datasets:[{data:bv,backgroundColor:top.map(([k])=>k===sk?"#F5A623":"#1A7A3F"),borderRadius:5}]},options:{indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>"R$ "+ctx.raw.toLocaleString("pt-BR")+"/mês (x100)"}}},scales:{x:{ticks:{color:"#4A5E52",font:{size:10},callback:vl=>"R$"+(vl).toFixed(0)+"k+"},grid:{color:"#E8F2EC"}},y:{ticks:{color:"#4A5E52",font:{size:9.5}},grid:{display:false}}}}});
+}
+
+function initRelCharts(){
+ const mc=document.getElementById("cMerc").getContext("2d");
+ if(cMerc)cMerc.destroy();
+ cMerc=new Chart(mc,{type:"bar",data:{labels:["TAM — Total ES","SAM — Segmentos-alvo","SOM — 3 anos (10%)"],datasets:[{data:[180000,85000,8500],backgroundColor:["#A8D5B5","#28A55A","#1A7A3F"],borderRadius:7}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#4A5E52"},grid:{display:false}},y:{ticks:{color:"#4A5E52",callback:v=>v.toLocaleString("pt-BR")},grid:{color:"#E8F2EC"}}}}});
+
+ const rc=document.getElementById("cRadar").getContext("2d");
+ if(cRadar)cRadar.destroy();
+  cRadar=new Chart(rc,{type:"radar",data:{labels:["Cashback","Receita Recorrente ONG","Foco Local","Parceria Inst.","App Digital","Diferencial Comercio"],datasets:[{label:"Cashback Social",data:[5,5,5,5,5,5],borderColor:"#1A7A3F",backgroundColor:"rgba(26,122,63,.18)",pointBackgroundColor:"#1A7A3F",borderWidth:2},{label:"Nota Premiada Capixaba",data:[0,2,5,1,3,1],borderColor:"#F5A623",backgroundColor:"rgba(245,166,35,.12)",pointBackgroundColor:"#F5A623",borderWidth:2},{label:"Meliuz/Ame Digital",data:[5,0,1,1,5,2],borderColor:"#94C9A9",backgroundColor:"rgba(148,201,169,.1)",pointBackgroundColor:"#94C9A9",borderWidth:2}]},options:{scales:{r:{ticks:{display:false},grid:{color:"rgba(0,0,0,.08)"},pointLabels:{font:{size:11},color:"#1E3A28"}}},plugins:{legend:{labels:{font:{size:11},color:"#4A5E52",padding:12}}}}});
+
+ const prc=document.getElementById("cProj").getContext("2d");
+ if(cProj)cProj.destroy();
+ cProj=new Chart(prc,{type:"line",data:{labels:["Mês 1","Mês 3","Mês 6","Mês 9","Mês 12"],datasets:[{label:"Receita CBS",data:[3600,4275,5175,6210,7425],borderColor:"#1A7A3F",backgroundColor:"rgba(26,122,63,.1)",fill:true,tension:.4,pointBackgroundColor:"#F5A623",pointRadius:5},{label:"Custo Fixo",data:[2000,2000,2000,2000,2000],borderColor:"#F5A623",borderDash:[5,4],backgroundColor:"transparent",pointRadius:0}]},options:{plugins:{legend:{labels:{font:{size:11},color:"#4A5E52"}}},scales:{x:{ticks:{color:"#4A5E52",font:{size:11}},grid:{display:false}},y:{ticks:{color:"#4A5E52",font:{size:11},callback:v=>"R$ "+v.toLocaleString("pt-BR")},grid:{color:"#E8F2EC"}}}}});
+
+ const fc=document.getElementById("cFisc").getContext("2d");
+ if(cFisc)cFisc.destroy();
+ cFisc=new Chart(fc,{type:"doughnut",data:{labels:["Custo líquido real","Dedução IR recuperada"],datasets:[{data:[338,112],backgroundColor:["#1A7A3F","#F5A623","#94C9A9"],borderWidth:0,hoverOffset:8}]},options:{cutout:"60%",plugins:{legend:{position:"bottom",labels:{font:{size:12},color:"#4A5E52",padding:10}},tooltip:{callbacks:{label:ctx=>"R$ "+ctx.raw.toLocaleString("pt-BR")}}}}});
+}
+
+function goPage(id,el){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+ document.getElementById("page-"+id).classList.add("active");
+ if(el)el.classList.add("active");
+ else{document.querySelectorAll(".tab").forEach(t=>{if(t.textContent.includes("Apres"))t.classList.add("active");});}
+ if(id==="rel")setTimeout(initRelCharts,80);
+}
+
+// PDF
+function loadPDF(inp){
+ if(!inp.files[0])return;
+ const f=inp.files[0];
+ if(f.type!=="application/pdf")return alert("Por favor selecione um arquivo PDF.");
+ pdfURL=URL.createObjectURL(f);
+ document.getElementById("pname").textContent=f.name;
+ const pi=document.getElementById("pinfo");pi.style.display="flex";
+ document.getElementById("upZ").style.display="none";
+}
+function dg(e,on){e.preventDefault();document.getElementById("upZ").classList.toggle("drag",on);}
+function dp(e){
+ e.preventDefault();document.getElementById("upZ").classList.remove("drag");
+ const f=e.dataTransfer.files[0];
+ if(f&&f.type==="application/pdf"){const dt=new DataTransfer();dt.items.add(f);document.getElementById("pdfin").files=dt.files;loadPDF(document.getElementById("pdfin"));}
+}
+function openPres(){
+ if(!pdfURL)return alert("Carregue um PDF primeiro.");
+ const ov=document.getElementById("ov");ov.classList.add("open");
+ document.getElementById("pframe").src=pdfURL+"#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
+ if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+}
+function closePres(){
+ document.getElementById("ov").classList.remove("open");
+ document.getElementById("pframe").src="about:blank";
+ if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+}
+function prv(){const fr=document.getElementById("pframe");try{fr.contentWindow.history.back();}catch(e){}}
+function nxt(){const fr=document.getElementById("pframe");try{fr.contentWindow.history.forward();}catch(e){}}
+
+document.addEventListener("keydown",e=>{
+ if(!document.getElementById("ov").classList.contains("open"))return;
+ if(e.key==="Escape")closePres();
+ if(e.key==="ArrowRight"||e.key==="ArrowDown")nxt();
+ if(e.key==="ArrowLeft"||e.key==="ArrowUp")prv();
+});
+
+initSel();initTogg();upd();
+</script>
+</body>
+</html>
